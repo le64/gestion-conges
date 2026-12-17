@@ -160,7 +160,7 @@ Les mots de passe initiaux sont ceux définis dans les variables `DEMO_PASSWORD_
 
 Pour réinitialiser volontairement les mots de passe des comptes de démonstration, définissez `DEMO_RESET_PASSWORDS=true`, puis exécutez le seed manuellement depuis le dossier `backend`, en utilisant le script prévu: `npm run seed`.
 
-## 4. Tests automatisés
+## 9. Tests automatisés
 
 Le backend dispose de tests automatisés écrits avec Vitest.
 
