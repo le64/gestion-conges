@@ -1,0 +1,139 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  AGENT
+  SERVICE_CHIEF
+  HR_MANAGER
+}
+
+enum LeaveType {
+  ANNUAL
+  EXCEPTIONAL
+}
+
+enum LeaveStatus {
+  PENDING_SERVICE
+  PENDING_HR
+  APPROVED
+  REJECTED
+  CANCELLED
+  INTERRUPTED
+}
+
+enum ApprovalAction {
+  APPROVED
+  REJECTED
+  INTERRUPTED
+}
+
+enum HalfDayPeriod {
+  MORNING
+  AFTERNOON
+}
+
+model Service {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  users     User[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model User {
+  id           String   @id @default(cuid())
+  firstName    String
+  lastName     String
+  email        String   @unique
+  passwordHash String
+  role         UserRole @default(AGENT)
+  isActive     Boolean  @default(true)
+
+  serviceId String
+  service   Service @relation(fields: [serviceId], references: [id])
+
+  leaveRequests LeaveRequest[]
+  balances      LeaveBalance[]
+  approvals     LeaveApproval[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  substitutionsAsChief      SubstituteAssignment[] @relation("ChiefSubstitutions")
+  substitutionsAsSubstitute SubstituteAssignment[] @relation("SubstituteAssignments")
+}
+
+model LeaveRequest {
+  id                String        @id @default(cuid())
+  type              LeaveType
+  status            LeaveStatus   @default(PENDING_SERVICE)
+  startDate         DateTime      @db.Date
+  endDate           DateTime      @db.Date
+  startPeriod       HalfDayPeriod @default(MORNING)
+  endPeriod         HalfDayPeriod @default(AFTERNOON)
+  reason            String?
+  totalHalfDays     Int
+  requestedHalfDays Int
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  approvals LeaveApproval[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, startDate, endDate])
+  @@index([status])
+}
+
+model LeaveApproval {
+  id             String         @id @default(cuid())
+  action         ApprovalAction
+  comment        String?
+  step           String
+  leaveRequestId String
+  leaveRequest   LeaveRequest   @relation(fields: [leaveRequestId], references: [id])
+  approverId     String
+  approver       User           @relation(fields: [approverId], references: [id])
+  createdAt      DateTime       @default(now())
+}
+
+model LeaveBalance {
+  id                  String @id @default(cuid())
+  year                Int
+  annualHalfDays      Int    @default(50)
+  carryoverHalfDays   Int    @default(0)
+  exceptionalHalfDays Int    @default(20)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  @@unique([userId, year])
+}
+
+model SubstituteAssignment {
+  id           String   @id @default(cuid())
+  chiefId      String
+  substituteId String
+  startDate    DateTime @db.Date
+  endDate      DateTime @db.Date
+  createdAt    DateTime @default(now())
+
+  chief      User @relation("ChiefSubstitutions", fields: [chiefId], references: [id])
+  substitute User @relation("SubstituteAssignments", fields: [substituteId], references: [id])
+
+  @@index([chiefId, startDate, endDate])
+  @@index([substituteId])
+}

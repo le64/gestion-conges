@@ -1,0 +1,15 @@
+{
+  "scripts": {
+    "dev": "docker compose up --detach --wait db && npm run dev:setup && concurrently --kill-others-on-fail --names backend,frontend \"npm --prefix backend run start:dev\" \"npm --prefix frontend run dev\"",
+    "dev:setup": "cd backend && npx prisma migrate deploy && cross-env DEMO_RESET_PASSWORDS=false npm run seed"
+  },
+  "dependencies": {
+    "axios": "^1.22.0",
+    "lucide-react": "^1.93.0",
+    "react-router-dom": "^7.18.7"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "cross-env": "^10.1.0"
+  }
+}
