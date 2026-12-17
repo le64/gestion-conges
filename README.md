@@ -160,7 +160,19 @@ Les mots de passe initiaux sont ceux définis dans les variables `DEMO_PASSWORD_
 
 Pour réinitialiser volontairement les mots de passe des comptes de démonstration, définissez `DEMO_RESET_PASSWORDS=true`, puis exécutez le seed manuellement depuis le dossier `backend`, en utilisant le script prévu: `npm run seed`.
 
-## 9. Crédits du thème frontend
+## 4. Tests automatisés
+
+Le backend dispose de tests automatisés écrits avec Vitest.
+
+Les tests sont situés dans les fichiers `*.spec.ts`, principalement dans `backend/src/`.
+
+Pour exécuter les tests, utilisez les commandes suivantes depuis le dossier `backend` :
+
+```powershell
+npm test
+```
+
+## 10. Crédits du thème frontend
 
 Le frontend utilise le thème **Spark Admin**, conçu par Spark Admin Dev et son équipe, distribué par ThemeWagon et annoncé sous licence MIT dans son dépôt d'origine.
 
