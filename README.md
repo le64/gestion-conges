@@ -51,7 +51,7 @@ Le projet repose sur les technologies suivantes :
 - Contrôle des chevauchements de demandes.
 - Vérification de la disponibilité des agents et de la limite de 50 % d'absences simultanées dans un même service.
 
-## 3. Hypothèses et règles de gestion retenues
+## 3. Hypothèses et règles
 
 Les règles suivantes ont été retenues pour préciser le fonctionnement de l'application :
 
